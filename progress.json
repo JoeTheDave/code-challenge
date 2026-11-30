@@ -1,7 +1,7 @@
 {
   "meta": {
     "eulerCount": 1020,
-    "eulerNamesFetchedAt": "2026-11-23T22:32:02.658Z"
+    "eulerNamesFetchedAt": "2026-11-25T00:47:29.436Z"
   },
   "problems": {
     "aoc/2015/01": {
@@ -460,13 +460,47 @@
           "id": "test-1",
           "name": "Test 1"
         }
+      ],
+      "parts": [
+        true,
+        false
       ]
     },
     "aoc/2016/06": {
-      "name": "Signals and Noise"
+      "name": "Signals and Noise",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "parts": [
+        true,
+        true
+      ],
+      "answers": [
+        "umejzgdw",
+        "aovueakv"
+      ],
+      "stars": [
+        true,
+        true
+      ]
     },
     "aoc/2016/07": {
-      "name": "Internet Protocol Version 7"
+      "name": "Internet Protocol Version 7",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "parts": [
+        true,
+        false
+      ]
     },
     "aoc/2016/08": {
       "name": "Two-Factor Authentication"
