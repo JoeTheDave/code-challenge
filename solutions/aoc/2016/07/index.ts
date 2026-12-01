@@ -10,12 +10,31 @@ const deconstructIP = (ip: string) => {
     hypernetSequences.push(sequence)
   } while (ip.indexOf('[') > 0)
   const standardSequences: string[] = ip.split('|')
-  console.log(standardSequences, hypernetSequences)
+  return { standardSequences, hypernetSequences }
 }
+
+const hasAutonomousBridgeBypassAnnotation = (ipFragment: string) => {
+  if (ipFragment.length < 4) {
+    return false
+  }
+  for (let i = 0; i <= ipFragment.length - 4; i++) {
+    const scan = ipFragment.substring(i, i + 4)
+    console.log(scan)
+
+    if (scan[0] === scan[3] && scan[1] === scan[2] && scan[0] !== scan[1]) {
+      return true
+    }
+  }
+  return false
+}
+
+const ipSupportsTLS = () => {}
 
 export const partOne = (input: string) => {
   const lines = input.split('\n')
-  deconstructIP(lines[0])
+  const ipFragments = deconstructIP(lines[0])
+  console.log(ipFragments)
+
   return null
 }
 
