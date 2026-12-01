@@ -2,25 +2,22 @@
 // https://adventofcode.com/2016/day/7
 
 const deconstructIP = (ip: string) => {
-  console.log(ip)
   const hypernetSequences: string[] = []
   do {
     const sequence = ip.slice(ip.indexOf('['), ip.indexOf(']') + 1)
     ip = ip.split(sequence).join('|')
-    hypernetSequences.push(sequence)
+    hypernetSequences.push(sequence.substring(1, sequence.length - 1))
   } while (ip.indexOf('[') > 0)
   const standardSequences: string[] = ip.split('|')
   return { standardSequences, hypernetSequences }
 }
 
-const hasAutonomousBridgeBypassAnnotation = (ipFragment: string) => {
-  if (ipFragment.length < 4) {
+const hasAutonomousBridgeBypassAnnotation = (ipSequence: string) => {
+  if (ipSequence.length < 4) {
     return false
   }
-  for (let i = 0; i <= ipFragment.length - 4; i++) {
-    const scan = ipFragment.substring(i, i + 4)
-    console.log(scan)
-
+  for (let i = 0; i <= ipSequence.length - 4; i++) {
+    const scan = ipSequence.substring(i, i + 4)
     if (scan[0] === scan[3] && scan[1] === scan[2] && scan[0] !== scan[1]) {
       return true
     }
@@ -28,17 +25,24 @@ const hasAutonomousBridgeBypassAnnotation = (ipFragment: string) => {
   return false
 }
 
-const ipSupportsTLS = () => {}
+const ipSupportsTLS = (ip: string) => {
+  const ipSequences = deconstructIP(ip)
+  return (
+    ipSequences.standardSequences.some(sequence => hasAutonomousBridgeBypassAnnotation(sequence)) &&
+    ipSequences.hypernetSequences.every(sequence => !hasAutonomousBridgeBypassAnnotation(sequence))
+  )
+}
+
+const ipSupportsSSL = (ip: string) => {
+  const ipSequences = deconstructIP(ip)
+}
 
 export const partOne = (input: string) => {
-  const lines = input.split('\n')
-  const ipFragments = deconstructIP(lines[0])
-  console.log(ipFragments)
-
-  return null
+  const ipList = input.split('\n')
+  return ipList.filter(ip => ipSupportsTLS(ip)).length
 }
 
 export const partTwo = (input: string) => {
-  const lines = input.split('\n')
-  return null
+  const ipList = input.split('\n')
+  return ipList.filter(ip => ipSupportsSSL(ip)).length
 }

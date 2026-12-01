@@ -499,7 +499,7 @@
       ],
       "parts": [
         true,
-        false
+        true
       ]
     },
     "aoc/2016/08": {
