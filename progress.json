@@ -1,7 +1,6 @@
 {
   "meta": {
-    "eulerCount": 1021,
-    "eulerNamesFetchedAt": "2026-12-01T15:28:00.747Z"
+    "eulerCount": 1021
   },
   "problems": {
     "aoc/2015/01": {
@@ -498,6 +497,14 @@
         }
       ],
       "parts": [
+        true,
+        true
+      ],
+      "answers": [
+        "118",
+        "260"
+      ],
+      "stars": [
         true,
         true
       ]

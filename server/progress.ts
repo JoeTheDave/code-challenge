@@ -24,7 +24,7 @@ export interface Entry {
 }
 
 export interface Progress {
-  meta: { eulerCount?: number; eulerNamesFetchedAt?: string }
+  meta: { eulerCount?: number }
   problems: Record<string, Entry>
 }
 
@@ -35,7 +35,8 @@ const listeners = new Set<() => void>()
 function load(): Progress {
   if (!existsSync(progressFile)) return { meta: {}, problems: {} }
   const data = JSON.parse(readFileSync(progressFile, 'utf8'))
-  return { meta: data.meta ?? {}, problems: data.problems ?? {} }
+  const { eulerNamesFetchedAt: _legacy, ...meta } = data.meta ?? {} // now kept in .local
+  return { meta, problems: data.problems ?? {} }
 }
 
 /**
