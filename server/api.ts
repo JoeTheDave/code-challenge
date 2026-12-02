@@ -29,7 +29,8 @@ import {
   fetchEulerAnswer,
   fetchEulerNames,
 } from './sites.ts'
-import { rootDir } from './paths.ts'
+import path from 'node:path'
+import { localDir, rootDir } from './paths.ts'
 import { GitOpError, commitAll, fetchOnFocus, fetchRemote, getGitStatus, pull, push } from './git.ts'
 
 export const api = express.Router()
@@ -85,8 +86,23 @@ async function fetchYearNames(year: number) {
 
 let fetchingEuler: Promise<void> | null = null
 
+// The last-fetched time is machine-local bookkeeping. Keeping it in progress.json made the committed
+// file change every day with no real edit, which conflicted when pulling from another computer.
+const eulerFetchedAtFile = path.join(localDir, 'euler-names-fetched-at')
+const readEulerFetchedAt = () => {
+  try {
+    return readFileSync(eulerFetchedAtFile, 'utf8').trim()
+  } catch {
+    return undefined
+  }
+}
+const writeEulerFetchedAt = () => {
+  mkdirSync(localDir, { recursive: true })
+  writeFileSync(eulerFetchedAtFile, new Date().toISOString())
+}
+
 function refreshEulerNames(force = false) {
-  const last = getProgress().meta.eulerNamesFetchedAt
+  const last = readEulerFetchedAt()
   if (!force && last && Date.now() - Date.parse(last) < 24 * 60 * 60 * 1000) return Promise.resolve()
   fetchingEuler ??= fetchEulerNames()
     .then(names => {
@@ -94,7 +110,9 @@ function refreshEulerNames(force = false) {
         const id = eulerId(number)
         if (getEntry(id).name !== name) updateEntry(id, { name })
       }
-      updateMeta({ eulerCount: Math.max(...names.keys()), eulerNamesFetchedAt: new Date().toISOString() })
+      const eulerCount = Math.max(...names.keys())
+      if (getProgress().meta.eulerCount !== eulerCount) updateMeta({ eulerCount })
+      writeEulerFetchedAt()
     })
     .catch(e => console.warn(String(e)))
     .finally(() => (fetchingEuler = null))

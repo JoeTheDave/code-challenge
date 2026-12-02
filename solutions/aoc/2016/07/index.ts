@@ -35,6 +35,22 @@ const ipSupportsTLS = (ip: string) => {
 
 const ipSupportsSSL = (ip: string) => {
   const ipSequences = deconstructIP(ip)
+  for (let s = 0; s < ipSequences.standardSequences.length; s++) {
+    const sequence = ipSequences.standardSequences[s]
+    if (sequence.length < 3) {
+      continue
+    }
+    for (let i = 0; i <= sequence.length - 3; i++) {
+      const scan = sequence.substring(i, i + 4)
+      if (scan[0] === scan[2] && scan[0] !== scan[1]) {
+        const flop = `${scan[1]}${scan[0]}${scan[1]}`
+        if (ipSequences.hypernetSequences.some(hyperSequence => hyperSequence.includes(flop))) {
+          return true
+        }
+      }
+    }
+  }
+  return false
 }
 
 export const partOne = (input: string) => {
