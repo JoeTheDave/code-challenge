@@ -14,6 +14,12 @@
   --started: #4a7dff;
   --danger: #ff6b6b;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Problem-grid geometry. --page-max is derived from these, so keep them together. */
+  --cell-min: 48px;
+  --grid-gap: 6px;
+  /* Wide enough to fit a full AoC year (25 day cells + 24 gaps) in one row, plus
+     .grid's 24px horizontal padding and .page's own 40px (everything is border-box). */
+  --page-max: calc(25 * var(--cell-min) + 24 * var(--grid-gap) + 24px + 40px);
   color-scheme: dark;
 }
 
@@ -144,7 +150,7 @@ textarea:focus {
 }
 
 .page {
-  max-width: 1100px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 16px 20px 40px;
 }
@@ -220,8 +226,8 @@ textarea:focus {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell-min), 1fr));
+  gap: var(--grid-gap);
   padding: 4px 12px 12px;
 }
 .cell {

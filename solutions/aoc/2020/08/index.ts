@@ -16,9 +16,9 @@ class ConsoleBootSystem {
 
   execute = () => {
     do {
+      this.instructionLog.push(this.cursor)
       const [command, rawValue] = this.instructions[this.cursor].split(' ')
       const value = parseInt(rawValue)
-      console.log(command, value)
       if (command === 'jmp') {
         this.cursor += value
       }
@@ -29,20 +29,34 @@ class ConsoleBootSystem {
         this.accumulator += value
         this.cursor++
       }
-    } while (!this.instructionLog.includes(this.cursor))
-    console.log('Done')
+    } while (!this.instructionLog.includes(this.cursor) && this.cursor < this.instructions.length)
+    console.log(this.cursor, this.instructions.length)
+    return this.cursor === this.instructions.length
   }
 }
 
 export const partOne = (input: string) => {
   const instructions = input.split('\n')
   const consoleBootSystem = new ConsoleBootSystem(instructions)
-  consoleBootSystem.execute()
-  console.log(consoleBootSystem)
+  const successfulExecution = consoleBootSystem.execute()
+  console.log(successfulExecution)
   return consoleBootSystem.accumulator
 }
 
 export const partTwo = (input: string) => {
-  const lines = input.split('\n')
+  const instructions = input.split('\n')
+  for (let i = 0; i < instructions.length; i++) {
+    const modifiedInstructions = [...instructions]
+    if (modifiedInstructions[i].split(' ')[0] === 'jmp') {
+      modifiedInstructions[i] = modifiedInstructions[i].replace('jmp', 'nop')
+    } else if (modifiedInstructions[i].split(' ')[0] === 'nop') {
+      modifiedInstructions[i] = modifiedInstructions[i].replace('nop', 'jmp')
+    }
+    const consoleBootSystem = new ConsoleBootSystem(modifiedInstructions)
+    const successfulExecution = consoleBootSystem.execute()
+    if (successfulExecution) {
+      return consoleBootSystem.accumulator
+    }
+  }
   return null
 }

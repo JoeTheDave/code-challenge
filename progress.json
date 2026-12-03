@@ -1194,7 +1194,15 @@
       ],
       "parts": [
         true,
-        false
+        true
+      ],
+      "answers": [
+        "1766",
+        "1639"
+      ],
+      "stars": [
+        true,
+        true
       ]
     },
     "aoc/2020/09": {
@@ -2782,6 +2790,15 @@
     },
     "aoc/2025/12": {
       "name": "Christmas Tree Farm"
+    },
+    "aoc/2026/01": {
+      "name": "Dusty Shed"
+    },
+    "aoc/2026/02": {
+      "name": "Fulminating Farmland"
+    },
+    "aoc/2026/03": {
+      "name": "Foggy Forest"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
