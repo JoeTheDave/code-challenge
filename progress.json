@@ -1180,7 +1180,18 @@
       ]
     },
     "aoc/2020/08": {
-      "name": "Handheld Halting"
+      "name": "Handheld Halting",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "parts": [
+        true,
+        false
+      ]
     },
     "aoc/2020/09": {
       "name": "Encoding Error"
