@@ -30,7 +30,6 @@ class ConsoleBootSystem {
         this.cursor++
       }
     } while (!this.instructionLog.includes(this.cursor) && this.cursor < this.instructions.length)
-    console.log(this.cursor, this.instructions.length)
     return this.cursor === this.instructions.length
   }
 }
@@ -38,8 +37,7 @@ class ConsoleBootSystem {
 export const partOne = (input: string) => {
   const instructions = input.split('\n')
   const consoleBootSystem = new ConsoleBootSystem(instructions)
-  const successfulExecution = consoleBootSystem.execute()
-  console.log(successfulExecution)
+  consoleBootSystem.execute()
   return consoleBootSystem.accumulator
 }
 
