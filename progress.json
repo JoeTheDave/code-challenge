@@ -779,18 +779,22 @@
       "name": "Knot Hash",
       "stars": [
         true,
-        false
+        true
       ],
       "answers": [
         "46600",
-        null
+        "23234babdc6afa036749cfa9b597de1b"
       ],
-      "dataSet": "test-1",
+      "dataSet": "input",
       "testSets": [
         {
           "id": "test-1",
           "name": "Test"
         }
+      ],
+      "parts": [
+        true,
+        true
       ]
     },
     "aoc/2017/11": {
