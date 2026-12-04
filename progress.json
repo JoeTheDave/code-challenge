@@ -2792,13 +2792,31 @@
       "name": "Christmas Tree Farm"
     },
     "aoc/2026/01": {
-      "name": "Dusty Shed"
+      "name": "Dusty Shed",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "answers": [
+        "36376469",
+        "284762202"
+      ],
+      "stars": [
+        true,
+        true
+      ]
     },
     "aoc/2026/02": {
       "name": "Fulminating Farmland"
     },
     "aoc/2026/03": {
       "name": "Foggy Forest"
+    },
+    "aoc/2026/04": {
+      "name": "Perilous Pier"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
