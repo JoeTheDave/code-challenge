@@ -2810,13 +2810,38 @@
       ]
     },
     "aoc/2026/02": {
-      "name": "Fulminating Farmland"
+      "name": "Fulminating Farmland",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "parts": [
+        true,
+        true
+      ],
+      "answers": [
+        "3270",
+        "5431"
+      ],
+      "stars": [
+        true,
+        true
+      ]
     },
     "aoc/2026/03": {
       "name": "Foggy Forest"
     },
     "aoc/2026/04": {
       "name": "Perilous Pier"
+    },
+    "aoc/2026/05": {
+      "name": "Rhythmic Factory"
+    },
+    "aoc/2026/06": {
+      "name": "Obscured Airfield"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
