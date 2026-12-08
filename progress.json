@@ -2882,15 +2882,15 @@
       ],
       "parts": [
         true,
-        false
+        true
       ],
       "answers": [
         "22560",
-        null
+        "38494475"
       ],
       "stars": [
         true,
-        false
+        true
       ]
     },
     "aoc/2026/06": {
@@ -2898,6 +2898,9 @@
     },
     "aoc/2026/07": {
       "name": "Lava Flows"
+    },
+    "aoc/2026/08": {
+      "name": "Word Pass"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
