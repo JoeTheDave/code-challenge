@@ -27,7 +27,7 @@ automated test suite yet.
 
 ## Stack
 Node (see `.nvmrc`), TypeScript, Express 5, Vite 8 (middleware mode), React 19, React Router 7,
-xterm.js (terminal panel), chokidar (file watching), ws (WebSocket), tsx (runs server and
+(log view: custom React component), chokidar (file watching), ws (WebSocket), tsx (runs server and
 solutions), lodash-es.
 
 ## Repo Structure

@@ -381,6 +381,20 @@ api.post('/problems/:id/run', (req, res) => {
   res.json({ ok: true })
 })
 
+// Starts the solution paused on a debug port and focuses its file in VS Code; the user then
+// attaches with the "Attach to solution" launch config (F5).
+api.post('/problems/:id/debug', (req, res) => {
+  const p = problemFrom(req, res)
+  if (!p) return
+  run(p.id, { debug: true })
+  const child = spawn('code', [rootDir, '-g', solutionFile(p.id)], { detached: true, stdio: 'ignore' })
+  child.on('error', () => {
+    spawn('open', ['-a', 'Visual Studio Code', rootDir, solutionFile(p.id)], { detached: true, stdio: 'ignore' }).unref()
+  })
+  child.unref()
+  res.json({ ok: true })
+})
+
 api.post('/problems/:id/stop', (req, res) => {
   const p = problemFrom(req, res)
   if (!p) return

@@ -10,13 +10,22 @@ export interface PartResult {
   value: string | null
   ms: number
   error?: string
+  tree?: unknown
+}
+
+export type LogItem = { text: string } | { tree: unknown }
+/** One console call (or one raw chunk written straight to stdout/stderr when `raw`). */
+export interface LogEntry {
+  level?: string
+  raw?: boolean
+  items: LogItem[]
 }
 
 export interface RunState {
   runId: number
   dataSet: string
   status: 'running' | 'done' | 'stopped'
-  output: string
+  log: LogEntry[]
   results: PartResult[]
   startedAt: number
   endedAt?: number
@@ -24,7 +33,7 @@ export interface RunState {
 
 export type RunEvent =
   | { type: 'run-start'; id: string; run: RunState }
-  | { type: 'output'; id: string; runId: number; data: string }
+  | { type: 'log'; id: string; runId: number; entry: LogEntry }
   | { type: 'result'; id: string; runId: number; result: PartResult }
   | { type: 'run-end'; id: string; runId: number; status: RunState['status']; endedAt: number }
 
@@ -54,7 +63,10 @@ export function stop(id: string) {
   }
 }
 
-export function run(id: string) {
+/** Port the debug run waits on; the "Attach to solution" launch config in .vscode connects here. */
+export const DEBUG_PORT = 9229
+
+export function run(id: string, options: { debug?: boolean } = {}) {
   const problem = parseId(id)
   if (!problem || !existsSync(solutionFile(id))) return
   stop(id)
@@ -64,7 +76,7 @@ export function run(id: string) {
     runId: nextRunId++,
     dataSet: getEntry(id).dataSet ?? 'input',
     status: 'running',
-    output: '',
+    log: [],
     results: [],
     startedAt: Date.now(),
   }
@@ -72,7 +84,8 @@ export function run(id: string) {
   const enabledParts = [0, 1].filter(i => parts[i]).join(',')
   const child = fork(childScript, [solutionFile(id), problem.kind, dataFile, enabledParts, state.dataSet], {
     cwd: path.dirname(solutionFile(id)),
-    execArgv: ['--import', 'tsx'],
+    // --inspect-brk pauses before the first line until a debugger (VS Code) attaches.
+    execArgv: [...(options.debug ? [`--inspect-brk=${DEBUG_PORT}`] : []), '--import', 'tsx'],
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     env: { ...process.env, FORCE_COLOR: '1' },
   })
@@ -82,18 +95,23 @@ export function run(id: string) {
 
   const isCurrent = () => runs.get(id) === record
   const onData = (chunk: Buffer) => {
-    const data = chunk.toString()
-    state.output += data
-    if (isCurrent()) emit({ type: 'output', id, runId: state.runId, data })
+    // Anything written straight to stdout/stderr (console.* goes over IPC instead).
+    const entry: LogEntry = { raw: true, items: [{ text: chunk.toString() }] }
+    state.log.push(entry)
+    if (isCurrent()) emit({ type: 'log', id, runId: state.runId, entry })
   }
   child.stdout!.on('data', onData)
   child.stderr!.on('data', onData)
 
   let killTimer: NodeJS.Timeout | undefined
-  child.on('message', (msg: { type: string } & PartResult) => {
-    if (msg.type === 'result') {
-      const { part, value, ms, error } = msg
-      const result = { part, value, ms, error }
+  child.on('message', (msg: { type: string } & PartResult & Partial<LogEntry>) => {
+    if (msg.type === 'log') {
+      const entry: LogEntry = { level: msg.level, items: msg.items ?? [] }
+      state.log.push(entry)
+      if (isCurrent()) emit({ type: 'log', id, runId: state.runId, entry })
+    } else if (msg.type === 'result') {
+      const { part, value, ms, error, tree } = msg
+      const result = { part, value, ms, error, tree }
       state.results.push(result)
       if (isCurrent()) emit({ type: 'result', id, runId: state.runId, result })
     } else if (msg.type === 'done') {

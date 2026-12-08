@@ -35,18 +35,38 @@ export interface PublicSettings {
   contact: string
 }
 
+export type TreeNode =
+  | { k: 'prim'; type: string; text: string }
+  | {
+      k: 'branch'
+      kind: 'array' | 'object' | 'map' | 'set'
+      cls?: string
+      size: number
+      entries: [string, TreeNode][]
+      truncated?: boolean
+    }
+  | { k: 'circular' }
+
 export interface PartResult {
   part: number
   value: string | null
   ms: number
   error?: string
+  tree?: TreeNode
+}
+
+export type LogItem = { text: string } | { tree: TreeNode }
+export interface LogEntry {
+  level?: string
+  raw?: boolean
+  items: LogItem[]
 }
 
 export interface RunState {
   runId: number
   dataSet: string
   status: 'running' | 'done' | 'stopped'
-  output: string
+  log: LogEntry[]
   results: PartResult[]
   startedAt: number
   endedAt?: number
@@ -92,6 +112,6 @@ export type ServerMessage =
   | { type: 'connected' }
   | { type: 'run-start'; id: string; run: RunState }
   | { type: 'run-snapshot'; id: string; run: RunState }
-  | { type: 'output'; id: string; runId: number; data: string }
+  | { type: 'log'; id: string; runId: number; entry: LogEntry }
   | { type: 'result'; id: string; runId: number; result: PartResult }
   | { type: 'run-end'; id: string; runId: number; status: RunState['status']; endedAt: number }

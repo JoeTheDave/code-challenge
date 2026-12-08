@@ -396,14 +396,35 @@ textarea:focus {
   color: var(--danger);
 }
 
-.terminal {
+.logview {
   flex: 1;
   min-height: 200px;
-  padding: 0;
+  padding: 8px;
   background: var(--bg-term);
   border: 1px solid var(--border);
   border-radius: 4px;
-  overflow: hidden;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+}
+.log-row {
+  min-height: 1.4em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log-raw,
+.log-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log-row .otree {
+  display: block;
+  margin: 2px 0;
+  padding: 4px 8px;
+  background: var(--bg-raised);
+  border-radius: 4px;
+  max-height: 40vh;
 }
 
 /* ---- Test data drawer ---- */
@@ -501,16 +522,6 @@ textarea:focus {
 }
 .settings form > button {
   align-self: flex-start;
-}
-
-.terminal .xterm {
-  height: 100%;
-  padding: 8px;
-}
-.terminal .xterm,
-.terminal .xterm-viewport,
-.terminal .xterm-screen {
-  background-color: var(--bg-term) !important;
 }
 
 /* ---- Issue markers ---- */
@@ -699,5 +710,68 @@ textarea:focus {
 }
 .toast.error {
   border-color: var(--danger);
+  color: var(--danger);
+}
+
+.otree {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  max-height: 60vh;
+  overflow: auto;
+}
+.otree-tools {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.otree-row {
+  padding: 1px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.otree-branch {
+  cursor: pointer;
+  user-select: none;
+}
+.otree-branch:hover {
+  background: var(--hover-bg);
+}
+.otree-arrow {
+  display: inline-block;
+  width: 14px;
+  color: var(--muted);
+}
+.otree-children {
+  margin-left: 7px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.otree-key {
+  color: var(--silver);
+}
+.otree-summary {
+  color: var(--muted);
+}
+.otree-string {
+  color: var(--accent);
+}
+.otree-number,
+.otree-bigint {
+  color: var(--gold);
+}
+.otree-boolean,
+.otree-null,
+.otree-undefined {
+  color: var(--started);
+}
+.otree-function {
+  color: var(--muted);
+}
+
+.log-warn {
+  color: #ffd43b;
+}
+.log-error {
   color: var(--danger);
 }

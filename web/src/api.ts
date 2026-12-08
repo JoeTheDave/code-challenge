@@ -35,6 +35,7 @@ export const api = {
   deleteTest: (id: string, testId: string) => request<{ detail: Detail }>('DELETE', `${p(id)}/tests/${testId}`),
   createVis: (id: string) => request<{ detail: Detail }>('POST', `${p(id)}/vis`),
   data: (id: string) => request<string>('GET', `${p(id)}/data`),
+  debug: (id: string) => request('POST', `${p(id)}/debug`),
   openEditor: (id: string, file: 'solution' | 'vis' = 'solution') => request('POST', `${p(id)}/open`, { file }),
   run: (id: string) => request('POST', `${p(id)}/run`),
   stop: (id: string) => request('POST', `${p(id)}/stop`),

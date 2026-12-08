@@ -103,7 +103,7 @@ export const solve = (input: string) => { … }
 - Not started: a **Start** button generates `index.ts`, fetches the input (AoC) and creates
   an empty Test 1.
 - Started: star / Solved toggles, data-set selector, Run / Stop, Test Data drawer, results
-  panel and terminal (xterm.js).
+  panel and a log view (ANSI text, with objects as collapsible trees).
 - File watching: changes in the problem folder or `lib/` re-run the solution. A new run
   kills any run in progress.
 - Visualization: **Generate Visualization File** creates `vis.ts` exporting

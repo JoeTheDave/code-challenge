@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GitStatus } from '../components/GitStatus'
 import { api, onMessage, subscribeProblem } from '../api'
-import { Terminal, type TerminalHandle } from '../components/Terminal'
+import { LogView } from '../components/LogView'
+import { ObjectTree } from '../components/ObjectTree'
 import { TestDrawer } from '../components/TestDrawer'
 import { Toast, useToast } from '../components/Toast'
 import { problemLabel, problemPath } from '../routes'
-import type { Detail, RunState } from '../types'
+import type { Detail, LogEntry, RunState } from '../types'
 
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`
 
@@ -30,22 +31,21 @@ export function ProblemPage({ id }: { id: string }) {
       () => setToast({ kind: 'ok', text: `Copied ${value.length > 40 ? value.slice(0, 40) + '…' : value}`, ms: 2000 }),
       () => setToast({ kind: 'error', text: "Couldn't copy to the clipboard." }),
     )
-  const term = useRef<TerminalHandle>(null)
   const detailRef = useRef<Detail | null>(null)
   const runIdRef = useRef(0)
-  const runStartRef = useRef(0)
-  // Everything shown in the terminal, so it can be replayed if the terminal mounts after output arrives.
-  const termText = useRef('')
+  // Log entries live in a ref and re-render at most once per frame, so heavy logging stays cheap.
+  const logRef = useRef<LogEntry[]>([])
+  const [, setTick] = useState(0)
+  const bumpScheduled = useRef(false)
+  const bump = () => {
+    if (bumpScheduled.current) return
+    bumpScheduled.current = true
+    requestAnimationFrame(() => {
+      bumpScheduled.current = false
+      setTick(t => t + 1)
+    })
+  }
   detailRef.current = detail
-
-  const resetTerm = (text: string) => {
-    termText.current = text
-    term.current?.reset(text)
-  }
-  const writeTerm = (text: string) => {
-    termText.current += text
-    term.current?.write(text)
-  }
 
   const load = useCallback(
     () =>
@@ -64,19 +64,19 @@ export function ProblemPage({ id }: { id: string }) {
     setRun(null)
     setWarning('')
     setError('')
-    resetTerm('')
+    logRef.current = []
     void load()
   }, [load])
 
   const header = (r: RunState) => {
     const d = detailRef.current
     const time = new Date(r.startedAt).toLocaleTimeString()
-    return dim(`── ${d ? dataSetLabel(d, r.dataSet) : r.dataSet} · ${time} ──`) + '\n\n'
+    return dim(`── ${d ? dataSetLabel(d, r.dataSet) : r.dataSet} · ${time} ──`)
   }
   const footer = (r: { status: RunState['status']; startedAt: number; endedAt?: number }) =>
     r.status === 'stopped'
-      ? '\x1b[33m■ stopped\x1b[0m\n'
-      : dim(`✓ finished in ${formatMs((r.endedAt ?? Date.now()) - r.startedAt)}`) + '\n'
+      ? '\x1b[33m■ stopped\x1b[0m'
+      : dim(`✓ finished in ${formatMs((r.endedAt ?? Date.now()) - r.startedAt)}`)
 
   useEffect(() => {
     const off = onMessage(msg => {
@@ -86,12 +86,14 @@ export function ProblemPage({ id }: { id: string }) {
         case 'run-start':
         case 'run-snapshot':
           runIdRef.current = msg.run.runId
-          runStartRef.current = msg.run.startedAt
+          logRef.current = [...msg.run.log]
           setRun(msg.run)
-          resetTerm(header(msg.run) + msg.run.output + (msg.run.status !== 'running' ? '\n' + footer(msg.run) : ''))
           break
-        case 'output':
-          if (msg.runId === runIdRef.current) writeTerm(msg.data)
+        case 'log':
+          if (msg.runId === runIdRef.current) {
+            logRef.current.push(msg.entry)
+            bump()
+          }
           break
         case 'result':
           if (msg.runId === runIdRef.current)
@@ -100,7 +102,6 @@ export function ProblemPage({ id }: { id: string }) {
         case 'run-end':
           if (msg.runId !== runIdRef.current) break
           setRun(r => (r ? { ...r, status: msg.status, endedAt: msg.endedAt } : r))
-          writeTerm('\n' + footer({ ...msg, startedAt: runStartRef.current }))
           break
       }
     })
@@ -111,10 +112,6 @@ export function ProblemPage({ id }: { id: string }) {
     }
   }, [id, load])
 
-  const started = !!detail?.started
-  useEffect(() => {
-    if (started) term.current?.reset(termText.current)
-  }, [started])
 
   const act = async (fn: () => Promise<{ detail: Detail; warning?: string } | void>) => {
     setBusy(true)
@@ -298,7 +295,20 @@ export function ProblemPage({ id }: { id: string }) {
             {run?.status === 'running' ? (
               <button onClick={() => api.stop(id)}>■ Stop</button>
             ) : (
-              <button onClick={() => api.run(id)}>▶ Run</button>
+              <>
+                <button
+                  title="Run paused on a debug port, then press F5 in VS Code (Attach to solution)"
+                  onClick={() =>
+                    api.debug(id).then(
+                      () => setToast({ kind: 'ok', text: 'Paused and waiting: press F5 in VS Code to attach', ms: 4000 }),
+                      () => setToast({ kind: 'error', text: "Couldn't start the debug run." }),
+                    )
+                  }
+                >
+                  🐞 Debug
+                </button>
+                <button onClick={() => api.run(id)}>▶ Run</button>
+              </>
             )}
           </div>
 
@@ -310,11 +320,17 @@ export function ProblemPage({ id }: { id: string }) {
               const checkable = run?.dataSet === 'input' && expected != null && result?.value != null
               const correct = checkable && result!.value === expected
               return (
-                <div key={label} className="result">
+                <div key={label} className="result" style={result?.tree ? { alignItems: 'flex-start' } : undefined}>
                   <span className="result-label">{label}</span>
-                  <code className="result-value">
-                    {result ? (result.error ? <span className="error">error</span> : (result.value ?? 'null')) : run?.status === 'running' ? '…' : '—'}
-                  </code>
+                  {result?.tree ? (
+                    <div className="result-value">
+                      <ObjectTree tree={result.tree} />
+                    </div>
+                  ) : (
+                    <code className="result-value">
+                      {result ? (result.error ? <span className="error">error</span> : (result.value ?? 'null')) : run?.status === 'running' ? '…' : '—'}
+                    </code>
+                  )}
                   {checkable && (
                     <span className={correct ? 'check ok' : 'check bad'} title={`Accepted answer: ${expected}`}>
                       {correct ? '✓' : '✗'}
@@ -329,7 +345,18 @@ export function ProblemPage({ id }: { id: string }) {
             })}
           </div>
 
-          <Terminal ref={term} />
+          <LogView
+            entries={
+              run
+                ? [
+                    { raw: false, items: [{ text: header(run) }] },
+                    { raw: false, items: [{ text: '' }] },
+                    ...logRef.current,
+                    ...(run.status !== 'running' ? [{ items: [{ text: '' }] }, { items: [{ text: footer(run) }] }] : []),
+                  ]
+                : []
+            }
+          />
 
           <TestDrawer
             detail={detail}

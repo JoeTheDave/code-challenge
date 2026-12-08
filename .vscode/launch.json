@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to solution",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "address": "127.0.0.1",
+      "sourceMaps": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "Debug open solution (puzzle input)",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--import", "tsx"],
+      "program": "${workspaceFolder}/server/runner-child.ts",
+      "args": ["${file}", "aoc", "${fileDirname}/input.txt", "0,1", "input"],
+      "cwd": "${fileDirname}",
+      "console": "internalConsole",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "Debug open solution (test-1)",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--import", "tsx"],
+      "program": "${workspaceFolder}/server/runner-child.ts",
+      "args": ["${file}", "aoc", "${fileDirname}/test-1.txt", "0,1", "test-1"],
+      "cwd": "${fileDirname}",
+      "console": "internalConsole",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ]
+}
