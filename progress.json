@@ -2872,7 +2872,14 @@
       ]
     },
     "aoc/2026/05": {
-      "name": "Rhythmic Factory"
+      "name": "Rhythmic Factory",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ]
     },
     "aoc/2026/06": {
       "name": "Obscured Airfield"
