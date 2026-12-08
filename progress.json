@@ -2879,6 +2879,18 @@
           "id": "test-1",
           "name": "Test 1"
         }
+      ],
+      "parts": [
+        true,
+        false
+      ],
+      "answers": [
+        "22560",
+        null
+      ],
+      "stars": [
+        true,
+        false
       ]
     },
     "aoc/2026/06": {
