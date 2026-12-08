@@ -56,7 +56,6 @@ class CodeManager {
           instructionSetLength <= metaCode.code.length;
           instructionSetLength++
         ) {
-          console.log(instructionSetLength)
           const maxIteration = parseInt(
             new Array(instructionSetLength).fill(`${uniqueCharacters.length - 1}`).join(''),
             uniqueCharacters.length,
@@ -87,16 +86,48 @@ class CodeManager {
 }
 
 export const partOne = (input: string) => {
-  // const codes = input.split('\n')
-  // const manager = new CodeManager(codes)
-  // manager.processCodes()
-  // return manager.codes.reduce((sum, code) => sum + code.instructionSet.length, 0)
-  return null
-}
-
-export const partTwo = (input: string) => {
-  const codes = [input.split('\n').join('')]
+  const codes = input.split('\n')
   const manager = new CodeManager(codes)
   manager.processCodes()
   return manager.codes.reduce((sum, code) => sum + code.instructionSet.length, 0)
+}
+
+export const partTwo = (input: string) => {
+  const code = input.split('\n').join('')
+  const uniqueCharacters = uniq(code.match(/[^?]/g))
+  let answer = 0
+  for (
+    let instructionLength = uniqueCharacters.length;
+    instructionLength <= code.length;
+    instructionLength++
+  ) {
+    const instructions = new Array(instructionLength).fill('?')
+    for (let i = 0; i < code.length; i++) {
+      const instructionIdx = i % instructionLength
+      if (code[i] === '?') {
+        continue
+      } else {
+        // code index is a character
+        if (instructions[instructionIdx] === '?') {
+          instructions[instructionIdx] = code[i]
+          continue
+        } else {
+          // instruction index is a character
+          if (instructions[instructionIdx] === code[i]) {
+            if (i === code.length - 1) {
+              answer = instructionLength
+            }
+            continue
+          } else {
+            break
+          }
+        }
+      }
+    }
+    if (answer) {
+      break
+    }
+  }
+
+  return answer
 }

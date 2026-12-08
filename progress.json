@@ -2859,16 +2859,16 @@
         }
       ],
       "parts": [
-        false,
+        true,
         true
       ],
       "answers": [
         "7960",
-        null
+        "1681"
       ],
       "stars": [
         true,
-        false
+        true
       ]
     },
     "aoc/2026/05": {
