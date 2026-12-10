@@ -44,6 +44,7 @@ export type TreeNode =
       size: number
       entries: [string, TreeNode][]
       truncated?: boolean
+      deep?: boolean
     }
   | { k: 'circular' }
 

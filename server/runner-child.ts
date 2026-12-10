@@ -31,56 +31,112 @@ function printError(heading: string, e: unknown) {
 const formatValue = (value: unknown) =>
   typeof value === 'string' ? value : inspect(value, { colors: true, depth: 6 })
 
-type TreeNode =
-  | { k: 'prim'; type: string; text: string }
-  | { k: 'branch'; kind: 'array' | 'object' | 'map' | 'set'; cls?: string; size: number; entries: [string, TreeNode][]; truncated?: boolean }
-  | { k: 'circular' }
+type Branch = { k: 'branch'; kind: 'array' | 'object' | 'map' | 'set'; cls?: string; size: number; entries: [string, TreeNode][]; truncated?: boolean; deep?: boolean }
+type TreeNode = { k: 'prim'; type: string; text: string } | Branch | { k: 'circular' }
 
-/** JSON-safe description of a returned value, so the UI can render it as a drill-down tree. */
-function toTree(value: unknown, budget = { n: 200000 }, path: object[] = []): TreeNode {
+// Caps on what one value may expand to. `depth` matters most: a value holding cross-linked objects
+// (a graph of nodes, say) has no cycle along any single path, so without it the walk never ends.
+const LIMITS = { nodes: 100000, entries: 25000, depth: 8 }
+
+/** A leaf node for anything that isn't a container, or null when `value` has to be expanded. */
+function leaf(value: unknown): TreeNode | null {
   const t = typeof value
-  if (value === null || (t !== 'object' && t !== 'function')) {
-    const text = t === 'string' ? JSON.stringify(value) : t === 'bigint' ? `${value}n` : String(value)
-    return { k: 'prim', type: value === null ? 'null' : t, text }
-  }
   if (t === 'function') return { k: 'prim', type: 'function', text: `ƒ ${(value as Function).name || 'anonymous'}()` }
-  const obj = value as object
-  if (path.includes(obj)) return { k: 'circular' }
-  path = [...path, obj]
-  const ctor = obj.constructor?.name
-  const entries: [string, TreeNode][] = []
-  let kind: 'array' | 'object' | 'map' | 'set' = 'object'
+  if (value !== null && t === 'object') return null
+  const text = t === 'string' ? JSON.stringify(value) : t === 'bigint' ? `${value}n` : String(value)
+  return { k: 'prim', type: value === null ? 'null' : t, text }
+}
+
+/** One container's shape plus up to `cap` of its entries, without recursing into them. */
+function container(obj: object, cap: number) {
+  let kind: Branch['kind'] = 'object'
   let size = 0
-  let source: [string, unknown][]
+  const taken: [string, unknown][] = []
   if (Array.isArray(obj)) {
     kind = 'array'
     size = obj.length
-    source = obj.map((v, i) => [String(i), v])
+    // Indexed rather than obj.map, which would skip the holes in a sparse array.
+    for (let i = 0; i < size && taken.length < cap; i++) taken.push([String(i), obj[i]])
   } else if (obj instanceof Map) {
     kind = 'map'
     size = obj.size
-    source = [...obj].map(([k, v], i) =>
-      k !== null && typeof k === 'object' ? [`#${i}`, { key: k, value: v }] : [String(k), v],
-    )
+    let i = 0
+    for (const [k, v] of obj) {
+      if (taken.length >= cap) break
+      taken.push(k !== null && typeof k === 'object' ? [`#${i}`, { key: k, value: v }] : [String(k), v])
+      i++
+    }
   } else if (obj instanceof Set) {
     kind = 'set'
     size = obj.size
-    source = [...obj].map((v, i) => [String(i), v])
-  } else {
-    source = Object.entries(obj)
-    size = source.length
-  }
-  let truncated = false
-  for (const [key, v] of source) {
-    if (budget.n <= 0) {
-      truncated = true
-      break
+    let i = 0
+    for (const v of obj) {
+      if (taken.length >= cap) break
+      taken.push([String(i++), v])
     }
-    budget.n--
-    entries.push([key, toTree(v, budget, path)])
+  } else {
+    const keys = Object.keys(obj)
+    size = keys.length
+    for (const key of keys) {
+      if (taken.length >= cap) break
+      taken.push([key, (obj as Record<string, unknown>)[key]])
+    }
   }
+  const ctor = obj.constructor?.name
   const cls = ctor && ctor !== 'Object' && ctor !== 'Array' && ctor !== 'Map' && ctor !== 'Set' ? ctor : undefined
-  return { k: 'branch', kind, cls, size, entries, truncated: truncated || undefined }
+  return { kind, cls, size, taken, truncated: taken.length < size }
+}
+
+/**
+ * JSON-safe description of a value, so the UI can render it as a drill-down tree. Breadth-first:
+ * the node budget is spent a level at a time, so a large first element can't starve its siblings.
+ */
+function toTree(value: unknown, limits: Partial<typeof LIMITS> = {}): TreeNode {
+  const { nodes, entries: maxEntries, depth: maxDepth } = { ...LIMITS, ...limits }
+  const root = leaf(value)
+  if (root) return root
+
+  const summarize = (obj: object): Branch => {
+    const { kind, cls, size } = container(obj, 0)
+    return { k: 'branch', kind, cls, size, entries: [] }
+  }
+
+  type Job = { obj: object; node: Branch; depth: number; path: object[] }
+  const tree = summarize(value as object)
+  const queue: Job[] = [{ obj: value as object, node: tree, depth: 0, path: [value as object] }]
+  let budget = nodes
+
+  for (let at = 0; at < queue.length; at++) {
+    const job = queue[at]
+    if (budget <= 0) {
+      if (job.node.size) job.node.truncated = true
+      continue
+    }
+    const { taken, truncated } = container(job.obj, Math.min(maxEntries, budget))
+    if (truncated) job.node.truncated = true
+    for (const [key, v] of taken) {
+      budget--
+      const child = leaf(v)
+      if (child) {
+        job.node.entries.push([key, child])
+        continue
+      }
+      const obj = v as object
+      // Only an ancestor is a true cycle; a sibling's object is just shared, and expands again.
+      if (job.path.includes(obj)) {
+        job.node.entries.push([key, { k: 'circular' }])
+        continue
+      }
+      const branch = summarize(obj)
+      job.node.entries.push([key, branch])
+      if (job.depth + 1 >= maxDepth) {
+        if (branch.size) branch.deep = true
+      } else {
+        queue.push({ obj, node: branch, depth: job.depth + 1, path: [...job.path, obj] })
+      }
+    }
+  }
+  return tree
 }
 
 type LogItem = { text: string } | { tree: TreeNode }
@@ -97,7 +153,7 @@ const sendLog = (original: (...a: unknown[]) => void, level: string, args: unkno
     items.push({ text: formatWithOptions({ colors: true }, ...args) })
   } else {
     for (const a of args) {
-      if (isObjectArg(a)) items.push({ tree: toTree(a, { n: 20000 }) })
+      if (isObjectArg(a)) items.push({ tree: toTree(a) })
       else items.push({ text: typeof a === 'string' ? a : inspect(a, { colors: true }) })
     }
   }

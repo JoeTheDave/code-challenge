@@ -59,6 +59,7 @@ function Node({ node, label, depth, mode }: { node: TreeNode; label: string | nu
           {node.entries.map(([k, child]) => (
             <Node key={k} node={child} label={k} depth={depth + 1} mode={mode} />
           ))}
+          {node.deep && <div className="otree-row muted">… too deeply nested to expand ({node.size} entries)</div>}
           {node.truncated && <div className="otree-row muted">… truncated ({node.size} entries total)</div>}
         </div>
       )}

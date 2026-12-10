@@ -2894,13 +2894,35 @@
       ]
     },
     "aoc/2026/06": {
-      "name": "Obscured Airfield"
+      "name": "Obscured Airfield",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "answers": [
+        "1024",
+        null
+      ],
+      "stars": [
+        true,
+        false
+      ],
+      "parts": [
+        false,
+        true
+      ]
     },
     "aoc/2026/07": {
       "name": "Lava Flows"
     },
     "aoc/2026/08": {
       "name": "Word Pass"
+    },
+    "aoc/2026/09": {
+      "name": "Peaceful Parlor"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
