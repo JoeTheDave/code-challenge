@@ -2756,10 +2756,32 @@
       "name": "Code Chronicle"
     },
     "aoc/2025/01": {
-      "name": "Secret Entrance"
+      "name": "Secret Entrance",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ],
+      "answers": [
+        "1021",
+        "5933"
+      ],
+      "stars": [
+        true,
+        true
+      ]
     },
     "aoc/2025/02": {
-      "name": "Gift Shop"
+      "name": "Gift Shop",
+      "dataSet": "input",
+      "testSets": [
+        {
+          "id": "test-1",
+          "name": "Test 1"
+        }
+      ]
     },
     "aoc/2025/03": {
       "name": "Lobby"
@@ -2923,6 +2945,12 @@
     },
     "aoc/2026/09": {
       "name": "Peaceful Parlor"
+    },
+    "aoc/2026/10": {
+      "name": "Icy Expanse"
+    },
+    "aoc/2026/11": {
+      "name": "Sprawling Warehouse"
     },
     "euler/001": {
       "name": "Multiples of 3 or 5",
